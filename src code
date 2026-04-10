@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>多伦多 ↔ 北京 时间转换</title>
+  <style>
+    *{box-sizing:border-box;font-family:system-ui,sans-serif}
+    body{margin:20px;background:#f7f9fc;color:#222}
+    .container{max-width:420px;margin:0 auto;padding:24px;background:white;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,0.08)}
+    h2{text-align:center;margin-top:0;color:#333}
+    .section{margin:16px 0}
+    label{display:block;margin-bottom:6px;font-weight:500}
+    input,select,button{
+      width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:8px;font-size:16px
+    }
+    button{
+      background:#4096ff;color:white;border:none;cursor:pointer;margin-top:8px
+    }
+    button:hover{background:#3086ee}
+    .result{
+      margin-top:16px;padding:12px;background:#eef7ff;border-radius:8px;line-height:1.6
+    }
+    .now{
+      text-align:center;margin:12px 0;color:#555;font-size:14px
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h2>多伦多 ↔ 北京 时差转换</h2>
+  <div class="now">
+    多伦多当前时间：<span id="torontoNow"></span>
+    <br>
+    北京时间：<span id="beijingNow"></span>
+  </div>
+
+  <div class="section">
+    <label>输入多伦多时间</label>
+    <input type="datetime-local" id="torontoTime">
+  </div>
+  <button onclick="torontoToBeijing()">→ 转北京时间</button>
+
+  <div class="section">
+    <label>输入北京时间</label>
+    <input type="datetime-local" id="beijingTime">
+  </div>
+  <button onclick="beijingToToronto()">→ 转多伦多时间</button>
+
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+// 时差：多伦多比北京慢12小时
+const offset = 12;
+
+function padZero(n){return n<10?'0'+n:n}
+
+// 实时显示当前时间
+function updateNow(){
+  const now = new Date();
+  // 北京时间
+  const bj = new Date(now.getTime() + now.getTimezoneOffset()*60000 + 8*3600000);
+  // 多伦多时间
+  const to = new Date(bj.getTime() - 12*3600000);
+
+  function fmt(d){
+    return `${d.getFullYear()}-${padZero(d.getMonth()+1)}-${padZero(d.getDate())} `+
+           `${padZero(d.getHours())}:${padZero(d.getMinutes())}`
+  }
+
+  document.getElementById('torontoNow').textContent = fmt(to);
+  document.getElementById('beijingNow').textContent = fmt(bj);
+}
+setInterval(updateNow, 1000);
+updateNow();
+
+// 页面加载时默认设置为 2026 年
+window.onload = function(){
+  // 默认 2026-01-01 09:00
+  document.getElementById('torontoTime').value = "2026-01-01T09:00";
+  document.getElementById('beijingTime').value = "2026-01-01T09:00";
+}
+
+// 多伦多 → 北京
+function torontoToBeijing(){
+  const inp = document.getElementById('torontoTime').value;
+  if(!inp) return alert('请选择多伦多时间');
+  const tor = new Date(inp);
+  const bj = new Date(tor.getTime() + 12*3600000);
+  showResult('多伦多时间', tor, '北京时间', bj);
+}
+
+// 北京 → 多伦多
+function beijingToToronto(){
+  const inp = document.getElementById('beijingTime').value;
+  if(!inp) return alert('请选择北京时间');
+  const bj = new Date(inp);
+  const tor = new Date(bj.getTime() - 12*3600000);
+  showResult('北京时间', bj, '多伦多时间', tor);
+}
+
+function showResult(fromName, fromDate, toName, toDate){
+  function fmt(d){
+    return `${d.getFullYear()}-${padZero(d.getMonth()+1)}-${padZero(d.getDate())} ${padZero(d.getHours())}:${padZero(d.getMinutes())}`
+  }
+  const res = `${fromName}：${fmt(fromDate)}<br>${toName}：${fmt(toDate)}`;
+  document.getElementById('result').innerHTML = res;
+}
+</script>
+</body>
+</html>
